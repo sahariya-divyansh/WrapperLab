@@ -17,4 +17,4 @@ captures/
 
 !examples/flite.npz
 !legacy/synthetic.npz
-!calibration/deck1/*.wav
+calibration/deck*/

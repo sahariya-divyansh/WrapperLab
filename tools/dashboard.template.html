@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WrapperLab · Test bench</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f2;color:#132f38;font:16px/1.5 system-ui,sans-serif}
+main,header{width:min(1080px,92vw);margin:auto}header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:24px 0;border-bottom:1px solid #c6d5d2}header b{font-size:21px;letter-spacing:-.8px}
+.small,label,.tag{font:600 12px/1.45 ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase}
+.tag{color:#126756;background:#d7ebe4;border-radius:4px;padding:6px 10px}
+h1{font:500 clamp(32px,5vw,56px)/1.05 Georgia,serif;letter-spacing:-1.8px;margin:35px 0 10px}
+p{max-width:760px;margin:8px 0 20px;color:#425c63}h2{font-size:19px;margin:0 0 12px;letter-spacing:-.5px}
+section{background:white;border:1px solid #d6e0df;border-radius:14px;padding:22px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:1.05fr 1fr;gap:18px}
+select,button{background:#fff;font:inherit;color:inherit;border:1px solid #9fb6b6;padding:9px 13px;border-radius:7px;max-width:100%;cursor:pointer}
+button:hover{background:#d7ebe4}input{cursor:pointer;accent-color:#087d68;width:100%;margin:16px 0}
+.screen{background:#102c38;color:#ddedee;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.screen button{background:transparent;border-color:#54747b}.screen button:hover{background:#234b59}
+#word{font:500 clamp(38px,7vw,76px)/1 monospace;letter-spacing:-3px;color:#7fe6c4;margin-top:25px}
+#reason{margin:13px 0 19px;color:#bfd0d6}#actual{color:#fff5d8;border-top:1px solid #315460;padding:14px 0}
+#evidence{display:grid;grid-template-columns:1fr auto;font-size:14px;gap:0px}
+#evidence span,#evidence b{padding:5px 0;border-bottom:1px solid #e5eded}
+#evidence b{font:600 14px/1.5 monospace;text-align:right}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.summary>div{padding:12px;background:#eaf4f0;color:#016552;border-radius:8px;font-weight:600}
+.summary>div:nth-child(2){background:#fff0e9;color:#963610}.summary>div:last-child{background:#eff2f3;color:#465b62}
+.summary b{display:block;font:500 32px/1.2 monospace}#bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:16px 0}
+#bar i{background:#137d67}#bar i:nth-child(2){background:#d97343}#bar i:last-child{background:#a5b8bc}
+footer{font-size:14px;color:#4d6466;margin:22px 0 55px}#description{margin:12px 0 0}#counter{font-size:12px}
+@media(max-width:720px){.grid{grid-template-columns:1fr;gap:0}section{padding:16px}.summary>div{padding:10px;font-size:13px}header{padding:14px 0}.screen{min-height:285px}}
+</style>
+<header><b>WrapperLab</b><span class="tag">Synthetic data &nbsp; / &nbsp; Offline</span></header>
+<main>
+<h1>Which words survive the swap?</h1>
+<p>Explore 376 simulated trials. Two films trade places between identical playbacks. The detector checks the swap, compares the signals and chooses a command or “unsure.”</p>
+<noscript>Enable JavaScript to inspect the saved results. The full data are in examples/trials.csv.</noscript>
+<section><div class="line"><label for="scenario">Experiment</label><select id="scenario"></select></div><p id="description"></p></section>
+<div class="grid">
+<section class="screen"><div class="line"><span class="small">Detector output</span><span id="id" class="small"></span></div>
+<div aria-live="polite"><div id="word"></div><div id="reason"></div><div id="actual"></div></div>
+<div class="line"><button id="prev" aria-label="Previous trial">← Prev</button><span id="counter"></span><button id="next" aria-label="Next trial">Next →</button></div></section>
+<section><h2>Evidence for this trial</h2><div id="evidence"></div></section>
+</div>
+<section><div class="line"><h2 id="group"></h2><button id="reset">Reset threshold</button></div>
+<div class="summary"><div><b id="hit"></b>Correct words</div><div><b id="miss"></b>False words</div><div><b id="skip"></b>Unsure</div></div>
+<div id="bar"><i></i><i></i><i></i></div>
+<div class="line"><label for="margin">Minimum lead over runner-up</label><output id="amount" for="margin"></output></div>
+<input id="margin" type="range" min="35" max="250" step="5" value="35">
+<p style="margin:0">Raise the threshold to withhold more words. Only the decision rule changes. Scores are similarities, not probabilities. On invalid trials and unknown words, any displayed command counts as false.</p></section>
+<footer>Recorded simulation • 4 synthetic voices • 10 commands • 4 unfamiliar words. The two takes share a waveform except in the mismatch test. No real wrapper or person was recorded. No microphone, camera or network access is required.</footer>
+</main>
+<script>
+const rows=/*RESULTS*/[];
+const scenarios={
+normal:['Held-out voice','The model has heard each command from three other synthetic voices. The fourth voice is new. This is the main test.'],
+replay:['Exact recording replay','Same voice and waveform as enrolment. Only the synthetic mounting and image noise change. This is a repeatability check.'],
+shift:['Larger mounting changes','The two simulated resonances move by up to 18% instead of 3%. The voice is held out.'],
+weak:['Weak signal','The simulated motion during the word is reduced to 15%. The initial probe remains unchanged.'],
+unknown:['Unfamiliar words','Bird, book, purple and garden are outside the ten-command vocabulary. Look for false words.'],
+locked:['Panels left in place','The inserts stay in their original slots. A matching slot should fail the swap check.'],
+mismatch:['Different second playback','The two takes contain different commands. Their motion should disagree.'],
+common:['Shared camera motion','A copy of the waveform moves all panels, including the rigid reference.'],
+blank:['Pilot then silence','The pilot is present, but the command interval is silent.'],
+rigid:['All panels rigid','The simulation has only shared movement, offsets and image noise.']};
+const $=s=>document.getElementById(s);
+for(const [k,[name]] of Object.entries(scenarios))$('scenario').add(new Option(name,k));
+let index=0;
+const group=()=>rows.filter(r=>r[0]===$('scenario').value);
+function refresh(){
+ const data=group(), r=data[index], min=Number($('margin').value)/1000;
+ const withheld=x=>x[3]==='unsure'||x[6]<min;
+ const count=[0,0,0];
+ for(const x of data)count[withheld(x)?2:x[3]===x[2]?0:1]++;
+ $('description').textContent=scenarios[r[0]][1];
+ $('group').textContent=scenarios[r[0]][0]+' · '+data.length+' trials';
+ $('counter').textContent=(index+1)+' / '+data.length;
+ $('id').textContent=r[1]+' · '+r[14];
+ $('word').textContent=withheld(r)?'UNSURE':r[3].toUpperCase();
+ $('reason').textContent=r[3]!=='unsure'&&withheld(r)?'Below adjusted margin':r[4]==='pass'?'All checks passed':r[4];
+ $('actual').textContent='Target · '+(r[2]==='none'?'no valid command':r[2])+'   /   '+(withheld(r)?'withheld':r[2]===r[3]?'correct':'false word');
+ $('amount').textContent=min.toFixed(3);
+ ['hit','miss','skip'].forEach((k,i)=>{$(k).textContent=count[i];$('bar').children[i].style.width=count[i]*100/data.length+'%'});
+ const names=['Top match ≥ 0.44','Lead ≥ '+min.toFixed(3),'Follows film ≥ 0.93','Follows slot','Film minus slot ≥ 0.08','Reference ratio ≤ 0.60','Motion RMS ≥ 0.018','Pilot ≥ 0.020','Repeat match ≥ 0.50'];
+ $('evidence').innerHTML=names.map((k,i)=>'<span>'+k+'</span><b>'+r[i+5].toFixed(4)+'</b>').join('');
+}
+$('scenario').onchange=()=>{index=$('scenario').value==='normal'?20:0;refresh()};
+$('prev').onclick=()=>{index=(index+group().length-1)%group().length;refresh()};
+$('next').onclick=()=>{index=(index+1)%group().length;refresh()};
+$('margin').oninput=refresh;
+$('reset').onclick=()=>{$('margin').value=35;refresh()};
+$('scenario').value='normal';$('scenario').onchange();
+</script>
+</html>

@@ -1,0 +1,58 @@
+{
+  "normal": {
+    "n": 40,
+    "shown": 2,
+    "correct": 2,
+    "plain": 19,
+    "adaptive": 18
+  },
+  "shift": {
+    "n": 40,
+    "shown": 1,
+    "correct": 1,
+    "plain": 19,
+    "adaptive": 18
+  },
+  "weak": {
+    "n": 40,
+    "shown": 0,
+    "correct": 0,
+    "plain": 4,
+    "adaptive": 5
+  },
+  "locked": {
+    "n": 40,
+    "shown": 0,
+    "correct": null,
+    "plain": null,
+    "adaptive": null
+  },
+  "common": {
+    "n": 40,
+    "shown": 0,
+    "correct": null,
+    "plain": null,
+    "adaptive": null
+  },
+  "blank": {
+    "n": 40,
+    "shown": 0,
+    "correct": null,
+    "plain": null,
+    "adaptive": null
+  },
+  "rigid": {
+    "n": 40,
+    "shown": 0,
+    "correct": null,
+    "plain": null,
+    "adaptive": null
+  },
+  "unknown": {
+    "n": 16,
+    "shown": 0,
+    "correct": null,
+    "plain": null,
+    "adaptive": null
+  }
+}

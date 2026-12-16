@@ -1,0 +1,72 @@
+{
+  "normal": {
+    "n": 40,
+    "shown": 15,
+    "correct": 7,
+    "plain": 17,
+    "adaptive": 18
+  },
+  "replay": {
+    "n": 40,
+    "shown": 40,
+    "correct": 40,
+    "plain": 40,
+    "adaptive": 40
+  },
+  "mismatch": {
+    "n": 40,
+    "shown": 0,
+    "correct": null,
+    "plain": null,
+    "adaptive": null
+  },
+  "shift": {
+    "n": 40,
+    "shown": 13,
+    "correct": 5,
+    "plain": 16,
+    "adaptive": 17
+  },
+  "weak": {
+    "n": 40,
+    "shown": 0,
+    "correct": 0,
+    "plain": 7,
+    "adaptive": 8
+  },
+  "locked": {
+    "n": 40,
+    "shown": 0,
+    "correct": null,
+    "plain": null,
+    "adaptive": null
+  },
+  "common": {
+    "n": 40,
+    "shown": 0,
+    "correct": null,
+    "plain": null,
+    "adaptive": null
+  },
+  "blank": {
+    "n": 40,
+    "shown": 0,
+    "correct": null,
+    "plain": null,
+    "adaptive": null
+  },
+  "rigid": {
+    "n": 40,
+    "shown": 0,
+    "correct": null,
+    "plain": null,
+    "adaptive": null
+  },
+  "unknown": {
+    "n": 16,
+    "shown": 5,
+    "correct": null,
+    "plain": null,
+    "adaptive": null
+  }
+}
